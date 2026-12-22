@@ -117,6 +117,7 @@ td.rest{vertical-align:top}
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="squad.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -235,57 +236,13 @@ $('share').onclick = async () => {
 };
 
 /* ---------- 스쿼드 짜기 ---------- */
-const PERM4 = (() => { const r = []; const f = (a, b) => { if (!a.length) r.push(b); a.forEach((x, k) => f(a.filter((_, j) => j !== k), [...b, x])); }; f([0, 1, 2, 3], []); return r; })();
-function cost(p, k) {
-  if (!p.pos.FX && !p.pos.AL && !p.pos.PV) return 1;
-  return p.pos[k] === 2 ? 0 : p.pos[k] === 1 ? 1 : 5;
-}
-function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
-
-function attempt(P, Q) {
-  const n = P.length, tot = Q * 5;
-  const quota = new Array(n).fill(Math.min(Q, Math.floor(tot / n)));
-  let extra = tot - quota.reduce((s, v) => s + v, 0);
-  for (const i of shuffle([...Array(n).keys()])) { if (extra <= 0) break; if (quota[i] < Q) { quota[i]++; extra--; } }
-  const played = new Array(n).fill(0), gk = new Array(n).fill(0), streak = new Array(n).fill(0);
-  const anyGk = P.some(p => p.gk);
-  const gkPool = P.map((p, i) => i).filter(i => !anyGk || P[i].gk);
-  const gkCap = Math.ceil(Q / gkPool.length);
-  const out = []; let score = 0;
-  for (let q = 0; q < Q; q++) {
-    const remQ = Q - q, left = i => quota[i] - played[i];
-    const must = [...Array(n).keys()].filter(i => left(i) >= remQ);
-    if (must.length > 5) return null;
-    const pool = shuffle([...Array(n).keys()].filter(i => left(i) > 0 && !must.includes(i)))
-      .map(i => [i, left(i) / remQ - (streak[i] >= 2 ? 1 : 0) + (gkPool.includes(i) && gk[i] === 0 && q >= Q - 2 ? 0.2 : 0) + Math.random() * 0.25])
-      .sort((a, b) => b[1] - a[1]).map(x => x[0]);
-    const pick = must.concat(pool.slice(0, 5 - must.length));
-    if (pick.length < 5) return null;
-    let best = null;
-    for (const g of pick) {
-      if (anyGk && !P[g].gk && pick.some(x => P[x].gk)) continue;
-      const gc = (gk[g] * 8) + (gk[g] >= gkCap ? 20 : 0);
-      const rest = pick.filter(x => x !== g);
-      for (const pm of PERM4) {
-        const f = [rest[pm[0]], rest[pm[1]], rest[pm[2]], rest[pm[3]]];
-        const c = gc + cost(P[f[0]], 'FX') + cost(P[f[1]], 'AL') + cost(P[f[2]], 'AL') + cost(P[f[3]], 'PV') + Math.random() * 0.1;
-        if (!best || c < best.c) best = {c, s: [g, ...f]};
-      }
-    }
-    score += best.c;
-    for (let i = 0; i < n; i++) {
-      if (pick.includes(i)) { played[i]++; streak[i]++; if (streak[i] >= 3) score += 6; } else streak[i] = 0;
-    }
-    gk[best.s[0]]++;
-    out.push({s: best.s, r: [...Array(n).keys()].filter(i => !pick.includes(i))});
-  }
-  return {q: out, score};
-}
+const CODE = {FX: ['DC'], AL: ['ML', 'MR'], PV: ['ST']};
+const SLOTCODE = [null, 'DC', 'ML', 'MR', 'ST'];
+const toPlayer = m => ({name: m.name, positions: POS.filter(k => m.pos[k] === 2).flatMap(k => CODE[k]), subPositions: POS.filter(k => m.pos[k] === 1).flatMap(k => CODE[k]), gk: m.gk ? 'able' : 'no'});
 function build() {
-  const P = st.m.filter(p => p.on);
-  let best = null;
-  for (let t = 0; t < 400; t++) { const r = attempt(P, st.Q); if (r && (!best || r.score < best.score)) best = r; }
-  return best && {P, q: best.q};
+  const M = st.m.filter(p => p.on), PP = M.map(toPlayer);
+  const r = FCSquad.make(PP, {quarters: st.Q});
+  return r && {P: M, PP, q: r.quarters.map(q => ({s: [q.GK, q.DC, q.ML, q.MR, q.ST], r: q.rest}))};
 }
 
 function renderRes() {
@@ -294,7 +251,7 @@ function renderRes() {
   let h = `<thead><tr><th style="width:40px"></th>${q.map((_, k) => `<th class="q">${k + 1}Q</th>`).join('')}</tr></thead><tbody>`;
   ROWS.forEach(([s, lb, k]) => {
     h += `<tr><td class="lb">${lb}</td>${q.map((qq, j) => {
-      const p = P[qq.s[s]], bad = k !== 'GK' && cost(p, k) >= 5;
+      const p = P[qq.s[s]], bad = k !== 'GK' && FCSquad.fit(R.PP[qq.s[s]], SLOTCODE[s]) >= 5;
       const isSel = sel && sel.q === j && sel.k === 's' + s;
       return `<td><button class="cell ${k === 'GK' ? 'gk' : ''} ${bad ? 'bad' : ''} ${isSel ? 'sel' : ''}" data-q="${j}" data-k="s${s}">${esc(p.name)}</button></td>`;
     }).join('')}</tr>`;
