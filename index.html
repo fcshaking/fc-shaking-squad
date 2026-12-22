@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>FC SHAKING 친선 스쿼드 짜기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFD23F;--y2:#FFF3C4;--ink:#17171A;--mut:#6B6659;--line:#E2DDD0;--bg:#F4F1EA;--card:#fff;--warn:#FFE1CC;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header{background:var(--y);padding:16px 16px 14px}
+.in{max-width:760px;margin:0 auto}
+h1{margin:0;font-size:24px;font-weight:900;line-height:1.25}
+header p{margin:4px 0 0;font-size:14.5px}
+main{max-width:760px;margin:0 auto;padding:14px 12px 48px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px}
+.card h2{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px}
+.n{background:var(--ink);color:#fff;border-radius:999px;min-width:24px;height:24px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.sub{font-size:13.5px;color:var(--mut);margin:0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{min-height:42px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14.5px}
+.btn.y{background:var(--y);border-color:var(--y)}
+.btn.k{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.big{width:100%;min-height:52px;font-size:17px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:10px}
+.btn:focus-visible,.chip:focus-visible,.cell:focus-visible,.ck:focus-visible{outline:3px solid #2D6BFF;outline-offset:2px}
+.step{display:flex;align-items:center;gap:6px}
+.step b{min-width:52px;text-align:center;font-size:22px;font-weight:900}
+.step .btn{width:42px;padding:0;font-size:20px}
+textarea{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14.5px;resize:vertical;background:#FCFBF8}
+input[type=text]{flex:1;min-width:0;min-height:42px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:15px;background:#FCFBF8}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--mut);margin:10px 0 6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px;border:1.5px solid var(--line)}
+.legend i.a{background:var(--y2);border-color:#F2D77A}.legend i.m{background:var(--y);border-color:var(--y)}
+.list{display:flex;flex-direction:column;border-top:1px solid #EEEAE0;margin-top:8px}
+.mem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #EEEAE0}
+.mem.off .nm{color:#A8A296}
+.ck{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;padding:0}
+.mem.on .ck{background:var(--ink);border-color:var(--ink);color:#fff}
+.nm{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;gap:4px;align-items:center}
+.chip{min-height:32px;padding:0 9px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;color:#8A8478}
+.chip.a{background:var(--y2);border-color:#F2D77A;color:var(--ink)}
+.chip.m{background:var(--y);border-color:var(--y);color:var(--ink)}
+.chip.gkx{color:#B42318;border-style:dashed}
+.chip.gk{color:var(--ink)}
+.del{border:0;background:none;color:#A8A296;font-size:18px;width:26px;height:32px;padding:0}
+.cnt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cnt b{font-size:15px}
+.empty{padding:14px 0 4px;color:var(--mut);font-size:14px}
+.res{display:none}
+.res.show{display:block}
+.tw{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed}
+th{font-size:13px;color:var(--mut);font-weight:700;padding:2px 0}
+th.q{color:var(--ink);font-size:14px}
+td.lb{font-size:12.5px;font-weight:700;color:var(--mut);text-align:right;padding-right:2px;width:40px;white-space:nowrap}
+.cell{width:100%;min-height:36px;border-radius:9px;border:1.5px solid transparent;background:#F6F4EE;font-size:13.5px;font-weight:700;padding:3px 2px;line-height:1.25;word-break:keep-all}
+.cell.gk{background:#E9F0FF}
+.cell.bad{background:var(--warn)}
+.cell.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--y)}
+td.rest .cell{background:none;color:var(--mut);font-weight:500;min-height:26px;font-size:12.5px;border-style:dashed;border-color:var(--line);margin-bottom:3px}
+td.rest{vertical-align:top}
+.sum{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.sum span{background:#F6F4EE;border-radius:999px;padding:4px 10px;font-size:13px}
+.sum b{font-weight:900}
+.hint{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);text-align:center;z-index:9}
+.toast.on{opacity:1}
+.warn{background:var(--warn);border-radius:10px;padding:8px 12px;font-size:13.5px;margin-top:10px}
+@media (max-width:420px){.chip{padding:0 7px;font-size:12.5px}.nm{font-size:14.5px}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>⚽ 친선 스쿼드 짜기</h1>
+<p>참석자 체크하고 버튼 누르면 쿼터별 라인업이 나와. 출전은 골고루, 키퍼는 쿼터마다 돌아가면서.</p>
+</div></header>
+<main>
+<section class="card">
+<h2><span class="n">1</span>몇 쿼터?</h2>
+<div class="row" style="justify-content:space-between">
+<div class="step"><button class="btn" id="qm" aria-label="쿼터 줄이기">−</button><b id="qv">5</b><button class="btn" id="qp" aria-label="쿼터 늘리기">+</button></div>
+<p class="sub" style="flex:1;min-width:160px">쿼터마다 피보 · 왼아 · 오아 · 픽소 · 키퍼</p>
+</div>
+</section>
+
+<section class="card">
+<h2><span class="n">2</span>오늘 참석자</h2>
+<textarea id="paste" placeholder="친선 공지나 참석 명단 그대로 붙여넣기&#10;예) 김민지 백예린 정다혜 신유진 …"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn k" id="load">붙여넣은 사람 체크</button><button class="btn sm" id="none">체크 다 풀기</button></div>
+<div class="legend"><span>포지션 칸 한 번 누르면 <i class="a"></i>가능</span><span>두 번 누르면 <i class="m"></i>주 포지션</span><span>키퍼 X = 키퍼 안 함</span></div>
+<div class="list" id="list"></div>
+<div class="row" style="margin-top:10px"><input type="text" id="newName" placeholder="이름 추가" aria-label="추가할 이름" enterkeyhint="done"><button class="btn" id="add">추가</button></div>
+<div class="cnt"><b id="cnt">참석 0명</b><button class="btn sm" id="share">명단 공유 링크 복사</button></div>
+<p class="hint">이름·포지션은 이 폰에 저장돼. 다른 운영진한테는 "명단 공유 링크"로 보내면 같은 명단으로 열려.</p>
+</section>
+
+<section class="card">
+<h2><span class="n">3</span>스쿼드</h2>
+<button class="btn y big" id="go">스쿼드 짜기</button>
+<div class="res" id="res">
+<div class="tw"><table id="tbl"></table></div>
+<p class="hint">이름 두 개를 차례로 누르면 같은 쿼터 안에서 자리가 바뀌어. <span style="background:var(--warn);padding:0 4px;border-radius:4px">주황</span> = 그 사람 포지션이 아닌 자리.</p>
+<div class="sum" id="sum"></div>
+<div id="warn"></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="again">다시 짜기</button><button class="btn k" id="copy">카톡에 붙여넣게 복사</button></div>
+</div>
+</section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const KEY = 'fcs-squad-v1';
+const POS = ['FX', 'AL', 'PV'];
+const PL = {GK: '키퍼', FX: '픽소', AL: '아라', PV: '피보'};
+const ROWS = [[4, '피보', 'PV'], [2, '왼아', 'AL'], [3, '오아', 'AL'], [1, '픽소', 'FX'], [0, '키퍼', 'GK']];
+const SLOT = ['GK', 'FX', 'AL', 'AL', 'PV'];
+const STOP = new Set(['참석', '불참', '대기', '확정', '미정', '용병', '오전', '오후', '참여', '가능', '불가', '저도', '저요', '나도', '감사', '감사합니다', '네', '넵', '라인업', '피보', '왼아', '오아', '아라', '픽소', '키퍼', '골레', '골레이로', '장소', '복장', '노쪼', '순', '친선', '대회', '매치']);
+const SAMPLE = [['지수', 2, 1, 0], ['하나', 0, 2, 1], ['서연', 0, 2, 0], ['민서', 1, 0, 2], ['예린', 0, 2, 1], ['수빈', 2, 0, 0], ['다은', 0, 1, 2], ['채원', 0, 2, 0], ['유나', 1, 2, 0], ['소희', 0, 0, 0]];
+
+let st = {Q: 5, m: []};
+let R = null, sel = null;
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.m)) st = {Q: d.Q || 5, m: d.m}; } catch (e) {}
+  const h = location.hash;
+  if (h.startsWith('#m=')) {
+    try {
+      const arr = JSON.parse(decodeURIComponent(h.slice(3)));
+      st.m = arr.map(a => ({name: a[0], pos: {FX: a[1] | 0, AL: a[2] | 0, PV: a[3] | 0}, gk: a[4] !== 0, on: false}));
+      save(); setTimeout(() => toast(`공유받은 명단 ${st.m.length}명 불러왔어`), 300);
+    } catch (e) {}
+    history.replaceState(null, '', location.pathname);
+  }
+}
+let tt = 0;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2200); }
+const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+function renderList() {
+  const L = $('list');
+  if (!st.m.length) {
+    L.innerHTML = '<div class="empty">아직 명단이 없어. 위에 참석 명단을 붙여넣거나 아래에서 이름을 추가해줘. <button class="btn sm" id="sample">예시로 채워보기</button></div>';
+    $('sample').onclick = () => { st.m = SAMPLE.map(a => ({name: a[0], pos: {FX: a[1], AL: a[2], PV: a[3]}, gk: true, on: true})); save(); clearRes(); renderList(); };
+  } else {
+    L.innerHTML = st.m.map((p, i) => `<div class="mem ${p.on ? 'on' : 'off'}" data-i="${i}">
+<button class="ck" data-a="on" aria-pressed="${p.on}" aria-label="${esc(p.name)} 참석">${p.on ? '✓' : ''}</button>
+<span class="nm">${esc(p.name)}</span>
+<span class="chips">${POS.map(k => `<button class="chip ${p.pos[k] === 2 ? 'm' : p.pos[k] === 1 ? 'a' : ''}" data-a="${k}" aria-label="${esc(p.name)} ${PL[k]} ${['안 함', '가능', '주 포지션'][p.pos[k]]}">${p.pos[k] === 2 ? '★' : ''}${PL[k]}</button>`).join('')}<button class="chip ${p.gk ? 'gk' : 'gkx'}" data-a="gk" aria-label="${esc(p.name)} 키퍼 ${p.gk ? '함' : '안 함'}">키퍼 ${p.gk ? 'O' : 'X'}</button><button class="del" data-a="del" aria-label="${esc(p.name)} 지우기">×</button></span>
+</div>`).join('');
+  }
+  const on = st.m.filter(p => p.on).length;
+  const tot = st.Q * 5;
+  let t = `참석 ${on}명`;
+  if (on >= 5) { const b = Math.floor(tot / on), x = tot % on; t += b >= st.Q ? ` · 다 ${st.Q}쿼터` : ` · 한 사람당 ${x ? `${b}~${b + 1}` : b}쿼터`; }
+  else if (on) t += ' · 5명 이상 필요';
+  $('cnt').textContent = t;
+  $('go').disabled = on < 5;
+  $('qv').textContent = st.Q;
+}
+
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const i = +b.closest('.mem').dataset.i, p = st.m[i], a = b.dataset.a;
+  if (a === 'on') p.on = !p.on;
+  else if (a === 'gk') p.gk = !p.gk;
+  else if (a === 'del') st.m.splice(i, 1);
+  else { const v = (p.pos[a] + 1) % 3; if (v === 2) for (const k of POS) if (p.pos[k] === 2) p.pos[k] = 1; p.pos[a] = v; }
+  save(); clearRes(); renderList();
+  const again = document.querySelector(`.mem[data-i="${i}"] [data-a="${a}"]`); if (again) again.focus();
+});
+
+function addName(n) {
+  n = n.trim(); if (!n) return null;
+  let p = st.m.find(x => x.name === n);
+  if (!p) { p = {name: n, pos: {FX: 0, AL: 0, PV: 0}, gk: true, on: true}; st.m.push(p); }
+  return p;
+}
+$('add').onclick = () => { const v = $('newName').value; if (!v.trim()) return; const p = addName(v); p.on = true; $('newName').value = ''; save(); clearRes(); renderList(); };
+$('newName').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) $('add').click(); });
+
+function parseNames(text) {
+  const out = [];
+  const known = n => st.m.some(x => x.name === n || n.endsWith(x.name) || x.name.endsWith(n));
+  for (let line of text.split(/[\n,，、\/·|]+/)) {
+    line = line.replace(/^\s*\d+\s*[.)\]-]\s*/, '').replace(/\d{1,2}:\d{2}/g, ' ');
+    if (/[:：]/.test(line) || /\d/.test(line)) continue;
+    line = line.replace(/[^\p{L}\s]/gu, ' ').trim();
+    if (!line) continue;
+    const toks = line.split(/\s+/).filter(t => t.length >= 2 && !STOP.has(t));
+    const nameLike = t => /^[가-힣]{2,4}$/.test(t) || /^[A-Za-z]{2,12}$/.test(t);
+    if (toks.length && toks.every(nameLike)) out.push(...toks);
+    else out.push(...toks.filter(known));
+  }
+  return [...new Set(out)];
+}
+$('load').onclick = () => {
+  const names = parseNames($('paste').value);
+  if (!names.length) { toast('이름을 못 찾았어. 한 줄에 한 명씩 붙여넣어줘'); return; }
+  let hit = 0, added = 0;
+  for (const n of names) {
+    let p = st.m.find(x => x.name === n) || st.m.find(x => n.length > x.name.length && n.endsWith(x.name)) || st.m.find(x => x.name.length > n.length && x.name.endsWith(n));
+    if (p) { if (!p.on) hit++; p.on = true; } else { addName(n); added++; }
+  }
+  $('paste').value = '';
+  save(); clearRes(); renderList();
+  toast(`${hit}명 체크${added ? ` · 새로 ${added}명 추가 (포지션 눌러줘)` : ''}`);
+};
+$('none').onclick = () => { st.m.forEach(p => p.on = false); save(); clearRes(); renderList(); };
+$('qm').onclick = () => { if (st.Q > 1) { st.Q--; save(); clearRes(); renderList(); } };
+$('qp').onclick = () => { if (st.Q < 8) { st.Q++; save(); clearRes(); renderList(); } };
+
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove(); return ok;
+  }
+}
+$('share').onclick = async () => {
+  if (!st.m.length) { toast('명단이 비어 있어'); return; }
+  const data = st.m.map(p => [p.name, p.pos.FX, p.pos.AL, p.pos.PV, p.gk ? 1 : 0]);
+  const url = location.origin + location.pathname + '#m=' + encodeURIComponent(JSON.stringify(data));
+  toast(await copyText(url) ? '명단 링크 복사했어. 운영진방에 붙여넣어줘' : '복사가 안 됐어');
+};
+
+/* ---------- 스쿼드 짜기 ---------- */
+const PERM4 = (() => { const r = []; const f = (a, b) => { if (!a.length) r.push(b); a.forEach((x, k) => f(a.filter((_, j) => j !== k), [...b, x])); }; f([0, 1, 2, 3], []); return r; })();
+function cost(p, k) {
+  if (!p.pos.FX && !p.pos.AL && !p.pos.PV) return 1;
+  return p.pos[k] === 2 ? 0 : p.pos[k] === 1 ? 1 : 5;
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function attempt(P, Q) {
+  const n = P.length, tot = Q * 5;
+  const quota = new Array(n).fill(Math.min(Q, Math.floor(tot / n)));
+  let extra = tot - quota.reduce((s, v) => s + v, 0);
+  for (const i of shuffle([...Array(n).keys()])) { if (extra <= 0) break; if (quota[i] < Q) { quota[i]++; extra--; } }
+  const played = new Array(n).fill(0), gk = new Array(n).fill(0), streak = new Array(n).fill(0);
+  const anyGk = P.some(p => p.gk);
+  const gkPool = P.map((p, i) => i).filter(i => !anyGk || P[i].gk);
+  const gkCap = Math.ceil(Q / gkPool.length);
+  const out = []; let score = 0;
+  for (let q = 0; q < Q; q++) {
+    const remQ = Q - q, left = i => quota[i] - played[i];
+    const must = [...Array(n).keys()].filter(i => left(i) >= remQ);
+    if (must.length > 5) return null;
+    const pool = shuffle([...Array(n).keys()].filter(i => left(i) > 0 && !must.includes(i)))
+      .map(i => [i, left(i) / remQ - (streak[i] >= 2 ? 1 : 0) + (gkPool.includes(i) && gk[i] === 0 && q >= Q - 2 ? 0.2 : 0) + Math.random() * 0.25])
+      .sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    const pick = must.concat(pool.slice(0, 5 - must.length));
+    if (pick.length < 5) return null;
+    let best = null;
+    for (const g of pick) {
+      if (anyGk && !P[g].gk && pick.some(x => P[x].gk)) continue;
+      const gc = (gk[g] * 8) + (gk[g] >= gkCap ? 20 : 0);
+      const rest = pick.filter(x => x !== g);
+      for (const pm of PERM4) {
+        const f = [rest[pm[0]], rest[pm[1]], rest[pm[2]], rest[pm[3]]];
+        const c = gc + cost(P[f[0]], 'FX') + cost(P[f[1]], 'AL') + cost(P[f[2]], 'AL') + cost(P[f[3]], 'PV') + Math.random() * 0.1;
+        if (!best || c < best.c) best = {c, s: [g, ...f]};
+      }
+    }
+    score += best.c;
+    for (let i = 0; i < n; i++) {
+      if (pick.includes(i)) { played[i]++; streak[i]++; if (streak[i] >= 3) score += 6; } else streak[i] = 0;
+    }
+    gk[best.s[0]]++;
+    out.push({s: best.s, r: [...Array(n).keys()].filter(i => !pick.includes(i))});
+  }
+  return {q: out, score};
+}
+function build() {
+  const P = st.m.filter(p => p.on);
+  let best = null;
+  for (let t = 0; t < 400; t++) { const r = attempt(P, st.Q); if (r && (!best || r.score < best.score)) best = r; }
+  return best && {P, q: best.q};
+}
+
+function renderRes() {
+  if (!R) return;
+  const {P, q} = R, Q = q.length;
+  let h = `<thead><tr><th style="width:40px"></th>${q.map((_, k) => `<th class="q">${k + 1}Q</th>`).join('')}</tr></thead><tbody>`;
+  ROWS.forEach(([s, lb, k]) => {
+    h += `<tr><td class="lb">${lb}</td>${q.map((qq, j) => {
+      const p = P[qq.s[s]], bad = k !== 'GK' && cost(p, k) >= 5;
+      const isSel = sel && sel.q === j && sel.k === 's' + s;
+      return `<td><button class="cell ${k === 'GK' ? 'gk' : ''} ${bad ? 'bad' : ''} ${isSel ? 'sel' : ''}" data-q="${j}" data-k="s${s}">${esc(p.name)}</button></td>`;
+    }).join('')}</tr>`;
+  });
+  h += `<tr><td class="lb">쉼</td>${q.map((qq, j) => `<td class="rest">${qq.r.map((i, z) => `<button class="cell ${sel && sel.q === j && sel.k === 'r' + z ? 'sel' : ''}" data-q="${j}" data-k="r${z}">${esc(P[i].name)}</button>`).join('') || '<span class="sub">-</span>'}</td>`).join('')}</tr></tbody>`;
+  $('tbl').innerHTML = h;
+  const cnt = P.map(() => 0), gk = P.map(() => 0);
+  q.forEach(qq => { qq.s.forEach(i => cnt[i]++); gk[qq.s[0]]++; });
+  $('sum').innerHTML = P.map((p, i) => `<span>${esc(p.name)} <b>${cnt[i]}</b>${gk[i] ? ` · 키퍼 ${gk[i]}` : ''}</span>`).join('');
+  const mx = Math.max(...cnt), mn = Math.min(...cnt);
+  $('warn').innerHTML = mx - mn > 1 ? `<div class="warn">출전 수 차이가 ${mx - mn}쿼터 나. 자리 바꾸다 생긴 거면 다시 짜기 눌러줘.</div>` : '';
+}
+$('tbl').addEventListener('click', e => {
+  const b = e.target.closest('.cell'); if (!b) return;
+  const j = +b.dataset.q, k = b.dataset.k;
+  if (!sel || sel.q !== j) { sel = {q: j, k}; renderRes(); return; }
+  if (sel.k === k) { sel = null; renderRes(); return; }
+  const qq = R.q[j];
+  const get = x => x[0] === 's' ? qq.s[+x.slice(1)] : qq.r[+x.slice(1)];
+  const set = (x, v) => { if (x[0] === 's') qq.s[+x.slice(1)] = v; else qq.r[+x.slice(1)] = v; };
+  const a = get(sel.k), c = get(k); set(sel.k, c); set(k, a);
+  sel = null; renderRes(); toast('자리 바꿨어');
+});
+function clearRes() { R = null; sel = null; $('res').classList.remove('show'); $('go').textContent = '스쿼드 짜기'; }
+function run() {
+  R = build(); sel = null;
+  if (!R) { toast('못 짰어. 인원이나 쿼터 수를 확인해줘'); return; }
+  renderRes(); $('res').classList.add('show'); $('go').textContent = '다시 짜기';
+}
+$('go').onclick = run;
+$('again').onclick = run;
+$('copy').onclick = async () => {
+  if (!R) return;
+  const {P, q} = R;
+  const nm = i => P[i].name;
+  let t = `${P.map(p => p.name).join(' ')}\n\n<👊라인업 *피보 왼아 오아 픽소/키퍼 순>\n`;
+  q.forEach((qq, k) => { t += `${k + 1}. ${nm(qq.s[4])} ${nm(qq.s[2])} ${nm(qq.s[3])} ${nm(qq.s[1])} / ${nm(qq.s[0])}\n`; });
+  toast(await copyText(t) ? '복사했어. 카톡에 붙여넣으면 돼' : '복사가 안 됐어');
+};
+
+load(); renderList();
+})();
+</script>
+</body>
+</html>
